@@ -128,11 +128,13 @@ public class CollectionHistoryScreen extends JFrame {
         JButton backButton = new JButton("BACK");
         JButton exportPDFButton = new JButton("EXPORT PDF");
         JButton deleteButton = new JButton("DELETE SELECTED");
+        JButton exportCSVButton = new JButton("EXPORT CSV");
 
         refreshButton.addActionListener(e -> loadCollections());
         backButton.addActionListener(e -> dispose());
         exportPDFButton.addActionListener(e -> exportCollectionPDF());
         deleteButton.addActionListener(e -> deleteSelectedCollection());
+        exportCSVButton.addActionListener(e -> exportCollectionCSV());
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
 
@@ -140,6 +142,7 @@ public class CollectionHistoryScreen extends JFrame {
         buttonPanel.add(backButton);
         buttonPanel.add(exportPDFButton);
         buttonPanel.add(deleteButton);
+        buttonPanel.add(exportCSVButton);
 
         JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.setOpaque(false);
@@ -435,6 +438,63 @@ public class CollectionHistoryScreen extends JFrame {
                     JOptionPane.ERROR_MESSAGE);
         }
     }
+    private void exportCollectionCSV() {
 
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Save Collection History CSV");
+
+        fileChooser.setSelectedFile(
+                new java.io.File("Collection_History.csv"));
+
+        int choice = fileChooser.showSaveDialog(this);
+
+        if (choice != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        java.io.File file = fileChooser.getSelectedFile();
+
+        if (!file.getName().toLowerCase().endsWith(".csv")) {
+            file = new java.io.File(file.getAbsolutePath() + ".csv");
+        }
+
+        try (java.io.PrintWriter writer =
+                     new java.io.PrintWriter(file)) {
+
+            writer.println(
+                    "Participant,Weight (kg),Reward,Collection Date");
+
+            for (int row = 0; row < tableModel.getRowCount(); row++) {
+
+                StringBuilder line = new StringBuilder();
+
+                for (int column = 0; column < 4; column++) {
+
+                    String value = tableModel
+                            .getValueAt(row, column).toString();
+
+                    value = "\"" + value.replace("\"", "\"\"") + "\"";
+
+                    line.append(value);
+
+                    if (column < 3) {
+                        line.append(",");
+                    }
+                }
+
+                writer.println(line);
+            }
+
+            JOptionPane.showMessageDialog(this,
+                    "Collection history CSV exported successfully!");
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Could not export CSV: " + e.getMessage(),
+                    "CSV Export Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
 }
