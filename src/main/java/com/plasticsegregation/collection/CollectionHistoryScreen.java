@@ -37,6 +37,23 @@ public class CollectionHistoryScreen extends JFrame {
 
     private final JLabel totalWeightLabel =
             new JLabel("Total Plastic Collected: 0 kg");
+    private final JLabel exerciseBookLabel =
+            new JLabel("Exercise Books: 0");
+
+    private final JLabel penSetLabel =
+            new JLabel("Pen Sets: 0");
+
+    private final JLabel shoppingBagLabel =
+            new JLabel("Shopping Bags: 0");
+
+    private final JLabel waterBottleLabel =
+            new JLabel("Water Bottles: 0");
+
+    private final JLabel specialGiftLabel =
+            new JLabel("Special Gifts: 0");
+
+    private final JLabel noRewardLabel =
+            new JLabel("No Reward Yet: 0");
 
     public CollectionHistoryScreen() {
 
@@ -86,7 +103,7 @@ public class CollectionHistoryScreen extends JFrame {
         });
 
         // Statistics panel
-        JPanel statsPanel = new JPanel(new GridLayout(1, 2, 20, 10));
+        JPanel statsPanel = new JPanel(new GridLayout(0, 3, 15, 10));
         statsPanel.setOpaque(false);
 
         totalRecordsLabel.setFont(
@@ -97,7 +114,12 @@ public class CollectionHistoryScreen extends JFrame {
 
         statsPanel.add(totalRecordsLabel);
         statsPanel.add(totalWeightLabel);
-
+        statsPanel.add(exerciseBookLabel);
+        statsPanel.add(penSetLabel);
+        statsPanel.add(shoppingBagLabel);
+        statsPanel.add(waterBottleLabel);
+        statsPanel.add(specialGiftLabel);
+        statsPanel.add(noRewardLabel);
         // Buttons
         JButton refreshButton = new JButton("REFRESH");
         JButton backButton = new JButton("BACK");
@@ -145,6 +167,7 @@ public class CollectionHistoryScreen extends JFrame {
 
         List<String[]> collections =
                 collectionDAO.findAllCollections();
+        updateRewardCounts(collections);
 
         double totalWeight = 0;
 
@@ -174,6 +197,8 @@ public class CollectionHistoryScreen extends JFrame {
         List<String[]> collections =
                 collectionDAO.findAllCollections();
 
+        updateRewardCounts(collections);
+
         double totalWeight = 0;
         int count = 0;
 
@@ -194,6 +219,57 @@ public class CollectionHistoryScreen extends JFrame {
         totalWeightLabel.setText(
                 "Total Plastic Collected: "
                         + String.format("%.2f", totalWeight) + " kg");
+    }
+
+
+    // Count reward categories
+    private void updateRewardCounts(List<String[]> collections) {
+
+        int exerciseBooks = 0;
+        int penSets = 0;
+        int shoppingBags = 0;
+        int waterBottles = 0;
+        int specialGifts = 0;
+        int noRewards = 0;
+
+        for (String[] record : collections) {
+
+            String reward = record[2];
+
+            switch (reward) {
+
+                case "Exercise book":
+                    exerciseBooks++;
+                    break;
+
+                case "Pen set":
+                    penSets++;
+                    break;
+
+                case "Reusable shopping bag":
+                    shoppingBags++;
+                    break;
+
+                case "Water bottle":
+                    waterBottles++;
+                    break;
+
+                case "Special gift":
+                    specialGifts++;
+                    break;
+
+                case "No reward yet":
+                    noRewards++;
+                    break;
+            }
+        }
+
+        exerciseBookLabel.setText("Exercise Books: " + exerciseBooks);
+        penSetLabel.setText("Pen Sets: " + penSets);
+        shoppingBagLabel.setText("Shopping Bags: " + shoppingBags);
+        waterBottleLabel.setText("Water Bottles: " + waterBottles);
+        specialGiftLabel.setText("Special Gifts: " + specialGifts);
+        noRewardLabel.setText("No Reward Yet: " + noRewards);
     }
     private void exportCollectionPDF() {
 
