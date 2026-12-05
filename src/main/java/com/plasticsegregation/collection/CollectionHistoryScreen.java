@@ -12,6 +12,8 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 public class CollectionHistoryScreen extends JFrame {
 
     private final CollectionDAO collectionDAO = new CollectionDAO();
+    private final RewardChartPanel rewardChart =
+            new RewardChartPanel();
 
     private final DefaultTableModel tableModel =
             new DefaultTableModel(
@@ -58,7 +60,8 @@ public class CollectionHistoryScreen extends JFrame {
     public CollectionHistoryScreen() {
 
         setTitle("Plastic Collection History");
-        setSize(1000, 600);
+        setSize(1200, 750);
+        setMinimumSize(new Dimension(1100, 700));
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -142,8 +145,8 @@ public class CollectionHistoryScreen extends JFrame {
         bottomPanel.setOpaque(false);
 
         bottomPanel.add(statsPanel, BorderLayout.NORTH);
+        bottomPanel.add(rewardChart, BorderLayout.CENTER);
         bottomPanel.add(buttonPanel, BorderLayout.SOUTH);
-
         // Top panel
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setOpaque(false);
@@ -270,6 +273,17 @@ public class CollectionHistoryScreen extends JFrame {
         waterBottleLabel.setText("Water Bottles: " + waterBottles);
         specialGiftLabel.setText("Special Gifts: " + specialGifts);
         noRewardLabel.setText("No Reward Yet: " + noRewards);
+        java.util.Map<String, Integer> chartData =
+                new java.util.LinkedHashMap<>();
+
+        chartData.put("Exercise Books", exerciseBooks);
+        chartData.put("Pen Sets", penSets);
+        chartData.put("Shopping Bags", shoppingBags);
+        chartData.put("Water Bottles", waterBottles);
+        chartData.put("Special Gifts", specialGifts);
+        chartData.put("No Reward Yet", noRewards);
+
+        rewardChart.setData(chartData);
     }
     private void exportCollectionPDF() {
 
