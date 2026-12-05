@@ -1,7 +1,7 @@
 package com.plasticsegregation.collection;
 
 import com.plasticsegregation.database.CollectionDAO;
-
+import com.plasticsegregation.collection.CollectionHistoryScreen;
 import javax.swing.*;
 import java.awt.*;
 
@@ -23,11 +23,18 @@ public class CollectionScreen extends JFrame {
     public CollectionScreen() {
 
         setTitle("Plastic Collection & Reward Scheme");
-        setSize(550, 450);
+        setSize(600, 700);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel(new GridLayout(8, 1, 10, 10));
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        // Reduce the height of the input fields
+        nameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        nameField.setPreferredSize(new Dimension(500, 40));
+
+        weightField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        weightField.setPreferredSize(new Dimension(500, 40));
         panel.setBorder(BorderFactory.createEmptyBorder(25, 35, 25, 35));
         panel.setBackground(new Color(232, 245, 233));
 
@@ -46,6 +53,8 @@ public class CollectionScreen extends JFrame {
         calculateButton.setBackground(new Color(46, 125, 50));
         calculateButton.setForeground(Color.WHITE);
         calculateButton.setFont(new Font("Arial", Font.BOLD, 14));
+        calculateButton.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 45));
 
         JButton saveButton =
                 new JButton("SAVE COLLECTION");
@@ -53,13 +62,34 @@ public class CollectionScreen extends JFrame {
         saveButton.setBackground(new Color(27, 94, 32));
         saveButton.setForeground(Color.WHITE);
         saveButton.setFont(new Font("Arial", Font.BOLD, 14));
+        saveButton.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 45));
+
+        JButton historyButton = new JButton("VIEW COLLECTION HISTORY");
+
+        historyButton.setBackground(new Color(27, 94, 32));
+        historyButton.setForeground(Color.WHITE);
+        historyButton.setFont(new Font("Arial", Font.BOLD, 14));
+
+        historyButton.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 45));
 
         rewardLabel.setHorizontalAlignment(JLabel.CENTER);
-        rewardLabel.setFont(new Font("Arial", Font.BOLD, 15));
+        rewardLabel.setFont(new Font("Arial", Font.BOLD, 19));
         rewardLabel.setForeground(new Color(27, 94, 32));
-
+        rewardLabel.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(46, 125, 50), 2),
+                        BorderFactory.createEmptyBorder(10, 10, 10, 10)
+                )
+        );
+        rewardLabel.setPreferredSize(new Dimension(500, 120));
+        rewardLabel.setMinimumSize(new Dimension(500, 120));
+        rewardLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         calculateButton.addActionListener(e -> calculateReward());
         saveButton.addActionListener(e -> saveCollection());
+        historyButton.addActionListener(e ->
+                new CollectionHistoryScreen().setVisible(true));
 
         panel.add(title);
         panel.add(nameLabel);
@@ -69,7 +99,8 @@ public class CollectionScreen extends JFrame {
         panel.add(calculateButton);
         panel.add(rewardLabel);
         panel.add(saveButton);
-
+        panel.add(historyButton);
+        panel.add(Box.createVerticalStrut(10));
         add(panel);
     }
 
@@ -116,10 +147,13 @@ public class CollectionScreen extends JFrame {
             calculatedWeight = weight;
 
             rewardLabel.setText(
-                    "<html><center>Participant: " + name
-                            + "<br>Weight: " + weight + " kg"
-                            + "<br>Reward: " + reward
-                            + "</center></html>");
+                    "<html><center>"
+                            + "<font size='4' color='#1B5E20'>REWARD RESULT</font>"
+                            + "<br>Participant: " + name
+                            + "<br>Plastic Weight: " + weight + " kg"
+                            + "<br><font size='5' color='#2E7D32'>"
+                            + "<b>Reward: " + reward + "</b>"
+                            + "</font></center></html>");
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,

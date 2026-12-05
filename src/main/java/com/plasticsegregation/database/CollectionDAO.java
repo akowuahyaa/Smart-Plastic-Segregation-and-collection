@@ -5,6 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CollectionDAO {
 
@@ -35,4 +38,49 @@ public class CollectionDAO {
                     "Could not save collection: " + e.getMessage(), e);
         }
     }
+        public List<String[]> findAllCollections() {
+
+        List<String[]> collections = new ArrayList<>();
+
+        String sql = "SELECT * FROM collection_records ORDER BY id DESC";
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+
+                String[] record = {
+                        resultSet.getString("participant_name"),
+                        String.valueOf(resultSet.getDouble("weight_kg")),
+                        resultSet.getString("reward"),
+                        resultSet.getString("collection_date"),
+                        String.valueOf(resultSet.getInt("id"))
+                };
+                collections.add(record);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Could not retrieve collections: " + e.getMessage(), e);
+        }
+
+        return collections;
+    }
+    public void deleteCollection(int id) {
+
+        String sql = "DELETE FROM collection_records WHERE id = ?";
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Could not delete collection: " + e.getMessage(), e);
+        }
+    }
+
 }
